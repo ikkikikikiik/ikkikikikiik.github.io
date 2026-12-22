@@ -40,6 +40,7 @@ const particles = Array.from({ length: 26 }, (_, i) => ({
         <span class="moon" aria-hidden="true">☾</span><span class="sun" aria-hidden="true">☼</span>
         <span class="theme-label">night dream</span>
       </button>
+      <canvas id="dream-canvas" aria-hidden="true"></canvas>
       <div class="dream-sky" aria-hidden="true"><span>✧</span><span>✦</span><span>♡</span><span>✧</span></div>
       <div class="particles" aria-hidden="true">
         {particles.map((particle, i) => (
@@ -62,6 +63,9 @@ const particles = Array.from({ length: 26 }, (_, i) => ({
       <footer>© {new Date().getFullYear()} {name}. a little place to call home ♡</footer>
     </div>
     <script>
+      import { initDreamScene } from '../scripts/dream-scene';
+      initDreamScene();
+
       const toggle = document.querySelector<HTMLButtonElement>('.theme-toggle');
       const label = document.querySelector('.theme-label');
       const systemTheme = window.matchMedia('(prefers-color-scheme: dark)');
@@ -155,17 +159,23 @@ const particles = Array.from({ length: 26 }, (_, i) => ({
   :global(a) { color: inherit; text-underline-offset: 4px; }
   :global(a:focus-visible) { outline: 2px solid #9b81bd; outline-offset: 7px; }
   .page { position: relative; isolation: isolate; overflow: hidden; min-height: 100svh; display: flex; flex-direction: column; align-items: center; padding: 48px 24px 24px; }
-  .page::before, .page::after { content: ''; position: absolute; z-index: -1; width: 350px; height: 120px; background: var(--cloud); border-radius: 100px; box-shadow: 65px -35px 0 12px var(--cloud), -65px -15px 0 -5px var(--cloud), 0 16px 45px #dcd4ec20; transform: rotate(-8deg); }
+  #dream-canvas { position: fixed; inset: 0; width: 100%; height: 100%; z-index: -1; pointer-events: none; opacity: 0; transition: opacity 600ms ease; }
+  :global(html.webgl-ready) #dream-canvas { opacity: 1; }
+  .page::before, .page::after { content: ''; position: absolute; z-index: -1; width: 350px; height: 120px; background: var(--cloud); border-radius: 100px; box-shadow: 65px -35px 0 12px var(--cloud), -65px -15px 0 -5px var(--cloud), 0 16px 45px #dcd4ec20; transform: rotate(-8deg); transition: opacity 500ms ease; }
   .page::before { top: 19%; left: -200px; }
   .page::after { right: -200px; bottom: 20%; transform: rotate(8deg); }
-  .dream-sky { position: absolute; inset: 0; z-index: -1; pointer-events: none; color: #b9a5d2; }
+  .dream-sky { position: absolute; inset: 0; z-index: -1; pointer-events: none; color: #b9a5d2; transition: opacity 500ms ease; }
   .dream-sky span { position: absolute; font-family: Georgia, serif; font-size: 28px; }
   .dream-sky span:nth-child(1) { top: 19%; left: 22%; }
   .dream-sky span:nth-child(2) { top: 29%; right: 19%; font-size: 16px; color: #cbb9df; }
   .dream-sky span:nth-child(3) { bottom: 25%; left: 15%; font-size: 22px; color: #d5b5cb; }
   .dream-sky span:nth-child(4) { bottom: 17%; right: 28%; font-size: 25px; }
   main { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 36px 0 64px; width: 100%; }
-  .particles { position: absolute; inset: 0; z-index: -1; pointer-events: none; overflow: hidden; }
+  .particles { position: absolute; inset: 0; z-index: -1; pointer-events: none; overflow: hidden; transition: opacity 500ms ease; }
+  :global(html.webgl-ready) .page::before,
+  :global(html.webgl-ready) .page::after,
+  :global(html.webgl-ready) .particles,
+  :global(html.webgl-ready) .dream-sky { opacity: 0; }
   .particle { position: absolute; left: var(--x); top: var(--y); width: var(--size); height: var(--size); border-radius: 50%; background: #c5b0dc; box-shadow: 0 0 9px 3px #e2cef580; opacity: .4; animation: drift var(--duration) ease-in-out var(--delay) infinite; }
   .particle:nth-child(3n) { background: #e2bcd5; box-shadow: 0 0 12px 3px #f0d3e580; }
   .particle:nth-child(3n + 1) { background: #bdc8ed; }
